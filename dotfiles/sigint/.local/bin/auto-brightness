@@ -1,0 +1,4 @@
+#!/bin/sh
+# Wrapper so GNU stow tracks ~/.local/bin/auto-brightness inside SIGINT
+# while the implementation lives in ~/git/asahi-auto-brightness.
+exec "${HOME}/git/asahi-auto-brightness/auto-brightness" "$@"

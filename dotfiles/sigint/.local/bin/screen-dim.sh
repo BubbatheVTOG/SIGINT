@@ -4,6 +4,11 @@
 # do nothing and mark "skip" so screen-restore.sh leaves it alone.
 # Invoked by hypridle on-timeout. The dim runs in the background so
 # hypridle doesn't block; PID is tracked for early-cancel on resume.
+# Stands down when ALS auto-brightness.service owns display brightness.
+
+if systemctl --user is-active --quiet auto-brightness.service; then
+    exit 0
+fi
 
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
 STATE_FILE="$CACHE_DIR/screen-dim-state"
