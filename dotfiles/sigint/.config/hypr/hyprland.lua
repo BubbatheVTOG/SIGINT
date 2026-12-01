@@ -38,6 +38,7 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("hyprpaper")
     hl.exec_cmd("pidof hypridle || hypridle")
     hl.exec_cmd("dunst")
+    hl.exec_cmd("pidof voxtype || /home/bubba/.local/bin/voxtype daemon")
     hl.exec_cmd("systemctl --user start xdg-desktop-portal.service")
     -- Bootstrap theme palette files on first boot (no-op if already present)
     hl.exec_cmd("[ -f ~/.config/theme/kitty.conf ] || /home/bubba/.local/bin/toggle-theme.sh --init")
@@ -248,8 +249,8 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
--- Speech-to-text (nerd-dictation): SUPER+M toggles recording start/stop
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("/home/bubba/.local/bin/nerd-dict-toggle.sh"), { locked = true })
+-- Speech-to-text (voxtype): SUPER+M toggles recording start/stop
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("/home/bubba/.local/bin/voxtype record toggle"), { locked = true })
 
 ----------------------
 ---- WINDOW RULES ----

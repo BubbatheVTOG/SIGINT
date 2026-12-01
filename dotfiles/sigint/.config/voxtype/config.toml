@@ -1,0 +1,28 @@
+# Voxtype configuration for sigint (Asahi Fedora aarch64)
+engine = "parakeet"
+state_file = "auto"
+
+[hotkey]
+enabled = false
+
+[audio]
+device = "default"
+sample_rate = 16000
+max_duration_secs = 60
+
+[parakeet]
+model = "parakeet-ultra-Q4_K_M.gguf"
+gguf_backend = "cpu"
+
+[output]
+mode = "type"
+fallback_to_clipboard = true
+
+[output.notification]
+on_recording_start = false
+on_recording_stop = false
+on_transcription = true
+on_no_speech = true
+
+[osd]
+enabled = false
