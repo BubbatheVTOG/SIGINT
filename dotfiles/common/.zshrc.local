@@ -75,8 +75,9 @@ command -v atuin >/dev/null 2>&1 && eval "$(atuin init zsh)"
 # direnv — per-directory .envrc hooks
 command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 
-# herdr completions (grml compinit runs before zrclocal, so compdef exists here)
+# herdr — h alias + completions (grml compinit runs before zrclocal, so compdef exists here)
 if command -v herdr >/dev/null 2>&1; then
+    alias h='herdr'
     _herdr_comp="$HOME/.config/herdr/completions/_herdr"
     if [ ! -f "$_herdr_comp" ]; then
         mkdir -p "${_herdr_comp:h}"
