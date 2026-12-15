@@ -3642,3 +3642,6 @@ alias h='herdr'
 # bun
 export BUN_INSTALL="$HOME/.bun"
 export PATH="$BUN_INSTALL/bin:$PATH"
+
+# Added by the Hunk installer (https://hunk.dev)
+export PATH='/home/bubba/.hunk/bin':"$PATH"
