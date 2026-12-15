@@ -26,7 +26,7 @@ for attempt in {1..15}; do
 
 left=$(printf '%s' "$monitors" | jq -r '[.[] | select(.model == "HP E243m") | select(.x == 0) | .name][0] // empty')
 right=$(printf '%s' "$monitors" | jq -r '[.[] | select(.model == "HP E243m") | select(.x > 0) | .name][0] // empty')
-center=$(printf '%s' "$monitors" | jq -r '[.[] | select(.model == "XB270HU") | .name][0] // empty')
+center=$(printf '%s' "$monitors" | jq -r '[.[] | select(.model == "LG ULTRAGEAR+") | .name][0] // empty')
 
 if [ -z "$left" ] || [ -z "$right" ] || [ -z "$center" ]; then
     log "could not identify left=$left center=$center right=$right"
@@ -40,17 +40,17 @@ log "mapping left=$left center=$center right=$right"
 # eval"), and the old positional arg order (res,pos,transform,scale) no longer
 # matches the parser either. Inject the rule through the lua API instead.
 apply_monitor() {
-    # $1=output $2=mode $3=position $4=transform (0..7)
+    # $1=output $2=mode $3=position $4=transform (0..7) $5=scale
     local out
-    out=$(hyprctl eval "hl.monitor({ output = '$1', mode = '$2', position = '$3', scale = 1.0, transform = $4 })" 2>&1) || true
+    out=$(hyprctl eval "hl.monitor({ output = '$1', mode = '$2', position = '$3', scale = $5, transform = $4 })" 2>&1) || true
     if [ "${out:-}" != "ok" ]; then
         log "apply_monitor $1 failed: ${out:-no output}"
     fi
 }
 
-apply_monitor "$left"   "1920x1080@60"   "0x0"    1   # 90 deg
-apply_monitor "$center" "2560x1440@144"  "1080x0" 0
-apply_monitor "$right"  "1920x1080@60"   "3640x0" 3   # 270 deg
+apply_monitor "$left"   "1920x1080@60"    "0x0"    1 1.0 # 90 deg
+apply_monitor "$center" "2560x1440@280.10" "1080x0" 0 1.0
+apply_monitor "$right"  "1920x1080@60"    "3640x0" 3 1.0 # 270 deg
 
 wallpaper=$(wallpaper_path)
 if [ -n "$wallpaper" ] && [ -f "$wallpaper" ]; then
