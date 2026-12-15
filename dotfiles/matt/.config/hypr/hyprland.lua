@@ -76,6 +76,11 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("[ -f ~/.config/theme/kitty.conf ] || /home/bubba/.local/bin/toggle-theme.sh --init")
 end)
 
+-- Hyprland 0.57 drops hl.monitor rules on config hot reload; re-apply after reload.
+hl.on("config.reloaded", function ()
+    hl.exec_cmd("/home/bubba/.local/bin/hypr-monitor-guard")
+end)
+
 -------------------------------
 ---- ENVIRONMENT VARIABLES ----
 -------------------------------
