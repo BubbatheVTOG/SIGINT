@@ -45,6 +45,24 @@
         }
       }
     },
+    "josh": {
+      "name": "josh (www)",
+      "npm": "@ai-sdk/openai-compatible",
+      "options": {
+        "baseURL": "https://josh.xorro.tech/v1",
+        "apiKey": "{env:JOSH_API_KEY}"
+      },
+      "models": {
+        "josh": {
+          "name": "josh",
+          "reasoning": true,
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          }
+        }
+      }
+    },
     "llamacpp": {
       "name": "llamacpp (local)",
       "npm": "@ai-sdk/openai-compatible",
