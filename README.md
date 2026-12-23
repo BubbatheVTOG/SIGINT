@@ -121,14 +121,14 @@ Each theme has a wallpaper in `common/.config/hypr/wallpapers/` (`teal.jpg`,
   user unit `auto-brightness.service` in `sigint/.config/systemd/user/`).
   It drives the backlight from the ambient light sensor and treats manual
   brightness changes as a preference rather than pausing.
-  The two brightness owners are mutually exclusive by design:
-  `screen-dim.sh` and `screen-restore.sh` exit immediately while
-  `auto-brightness.service` is active. Switch modes with
-  `systemctl --user enable --now auto-brightness.service` (ALS wins) or
-  `systemctl --user disable --now auto-brightness.service` (idle dimming
-  wins). The daemon is installed from its own repo, so a fresh clone also
-  needs `~/git/asahi-auto-brightness` present for the stowed wrapper to
-  resolve.
+  The backlight has one owner at a time: while `auto-brightness.service` is
+  active, `screen-dim.sh` and `screen-restore.sh` hand idle dimming to the
+  daemon (`auto-brightness dim` / `undim`); otherwise they dim it themselves.
+  Switch with `systemctl --user enable --now auto-brightness.service` or
+  `systemctl --user disable --now auto-brightness.service`. The daemon is
+  installed from its own repo, so a fresh clone also needs
+  `~/git/asahi-auto-brightness` present for the stowed wrapper to resolve,
+  plus its udev rule (see that repo's README).
 - **Keyboard backlight auto-dim**: `kbd-backlight-daemon.service`
   (`system-sigint/`) runs as a root systemd service. When you press a key,
   the keyboard backlight brightens to level 26. After 10 seconds of

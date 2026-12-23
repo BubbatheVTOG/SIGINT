@@ -2,10 +2,10 @@
 # Restore screen brightness on resume from idle dim.
 # If screen-dim.sh marked "skip" or is still running, handle accordingly.
 # Invoked by hypridle on-resume.
-# Stands down when ALS auto-brightness.service owns display brightness.
+# When ALS auto-brightness.service owns the backlight, ask it to undim instead.
 
 if systemctl --user is-active --quiet auto-brightness.service; then
-    exit 0
+    exec auto-brightness undim
 fi
 
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
