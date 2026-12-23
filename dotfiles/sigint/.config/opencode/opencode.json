@@ -3,18 +3,23 @@
   "lsp": true,
   "instructions": ["/home/bubba/AGENTS.md"],
   "plugin": ["opencode-sessions"],
-  "provider": {
+  "providers": {
     "openrouter": {
       "models": {
-        "z-ai/glm-5.2": {
-          "options": {
+        "deepseek/deepseek-v4.1-flash-1017": {
+          "body": {
             "provider": {
-              "allow_fallbacks": true
+              "only": [
+                "wafer/us"
+              ],
+              "allow_fallbacks": false
             }
           }
         }
       }
-    },
+    }
+  },
+  "provider": {
     "vllm": {
       "name": "vllm (www)",
       "npm": "@ai-sdk/openai-compatible",
