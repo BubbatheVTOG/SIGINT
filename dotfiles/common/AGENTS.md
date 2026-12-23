@@ -33,6 +33,8 @@ Caveats:
 ## Herdr
 
 Sessions on this machine may run inside Herdr (terminal workspace manager).
-A `herdr` skill is available — use it when parallel agents, background command
-monitoring, or extra terminal panes would help. Verify `HERDR_ENV=1` first;
-if unset, you are not inside Herdr and its CLI cannot control the session.
+A `herdr` skill is available — use it only when the user explicitly mentions
+Herdr or asks to inspect or control panes, tabs, workspaces, commands, or
+another agent, not merely because a task could benefit from a background
+terminal, delegation, or parallel work. Verify `HERDR_ENV=1` first; if unset,
+you are not inside Herdr and its CLI cannot control the session.
