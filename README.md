@@ -5,7 +5,7 @@ ARM laptop) and `matt` (Arch x86_64 desktop).
 
 ## Layout
 
-```
+```text
 dotfiles/
 ├── common/    # Shared configs (stowed on both hosts). Only host-safe content:
 │              #   identical files, or existence-guarded logic (see below).
@@ -63,6 +63,7 @@ Copy the system files as root-owned files. Do not stow them: root would then
 run or trust files that your user can write. Repeat this after they change.
 
 On **sigint**:
+
 ```bash
 sudo install -D -o root -g root -m 0644 system-sigint/etc/greetd/config.toml /etc/greetd/config.toml
 sudo install -D -o root -g root -m 0644 system-sigint/etc/systemd/system/kbd-backlight-daemon.service /etc/systemd/system/kbd-backlight-daemon.service
@@ -73,6 +74,7 @@ sudo systemctl enable --now kbd-backlight-daemon.service
 ```
 
 On **matt**:
+
 ```bash
 sudo install -D -o root -g root -m 0644 system-matt/etc/greetd/config.toml /etc/greetd/config.toml
 ```

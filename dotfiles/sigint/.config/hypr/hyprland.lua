@@ -32,7 +32,6 @@ hl.on("config.reloaded", apply_monitor)
 ---------------------
 
 local terminal    = "kitty"
-local fileManager = "dolphin"
 local menu        = "rofi -show drun"
 local browser     = "firefox"
 
