@@ -15,37 +15,22 @@ system or tests. Edits go directly into live configs through symlinks. Read
 
 ```bash
 # home (per host) — no sudo
-stow -R -t ~ common sigint      # on sigint
-stow -R -t ~ common matt        # on matt
+stow --no-folding -R -t ~ common sigint      # on sigint
+stow --no-folding -R -t ~ common matt        # on matt
 
-# system-wide (/etc) — needs sudo
-sudo stow -R -t / system-sigint # on sigint
-sudo stow -R -t / system-matt   # on matt
 ```
+
+Always pass `--no-folding`. Without it, stow can link a whole directory such as
+`~/.pi` into this public repo, and apps then write credentials there.
 
 **Stow conflicts.** If the target path is a real file, stow stops. Copy the
 file (`cp -a file file.bak`), remove it (`rm file`), and run stow again. This
-occurs for `/etc/greetd/config.toml` and `~/.config/btop/btop.conf` on the
-first stow.
+occurs for `~/.config/btop/btop.conf` and the distro's default shell files on
+the first stow.
 
-**SELinux (sigint only).** Fedora SELinux does not let systemd read unit files
-and executables that symlink into `/home`. The source files get the
-`user_home_t` context. Systemd cannot read or execute files with this context.
-This affects any `system-sigint` unit file under `/etc/systemd/system/` or
-script under `/usr/local/bin/`. After you stow, apply persistent labels with
-`semanage fcontext` and `restorecon`:
-
-```bash
-sudo semanage fcontext -a -t systemd_unit_file_t \
-  "/home/bubba/git/SIGINT/dotfiles/system-sigint/etc/systemd/system/<unit>\.service"
-sudo semanage fcontext -a -t bin_t \
-  "/home/bubba/git/SIGINT/dotfiles/system-sigint/usr/local/bin/<script>\.py"
-sudo restorecon -rv /etc/systemd/system/<unit>.service /usr/local/bin/<script>.py
-sudo systemctl daemon-reload
-sudo systemctl enable --now <unit>.service
-```
-
-matt (Arch) has no SELinux. Skip this step on matt.
+**System files.** Do not stow `system-sigint` or `system-matt`. Root must not run
+or trust files that a user can write. Install them as root-owned copies with the
+commands in `README.md` under "System files", and repeat after they change.
 
 ## The common/ rule (critical)
 
@@ -110,8 +95,8 @@ name to `THEMES` and `IDX`. Put a matching `<name>.jpg` into
 
 ```bash
 cd ~/git/SIGINT && git stash && git pull --ff-only && git stash pop
-cd dotfiles && stow -R -t ~ common <host>
-# then sudo stow for the system package if it changed
+cd dotfiles && stow --no-folding -R -t ~ common <host>
+# then reinstall the system files if they changed (see README.md)
 ```
 
 After a pull, always run the home stow command again to refresh the symlinks.
@@ -127,23 +112,24 @@ remaining diffs are live theme state only.
   before you validate with Python.
 - **greetd config is TOML**. Validate it:
   `python3 -c "import tomllib; ..."`.
-- **grml zshrc is vendored** in `common/.zshrc` (1400+ lines). Do not edit it.
+- **grml zshrc is vendored** in `common/.zshrc` (3600+ lines). Do not edit it.
   Put personal zsh additions in `common/.zshrc.local`. grml sources this file
   through `zrclocal()`. A double-source guard prevents fastfetch and PATH
   duplication when both `/etc/zsh/zshrc` and `~/.zshrc` are grml.
 - **hypridle is managed by Hyprland autostart**, not systemd. Hyprland starts
-  hypridle through `pidof hypridle || hypridle` in `hyprland.lua`. Do not start
+  hypridle through `pidof hypridle || hypridle` in `hyprland.lua` (matt runs plain `hypridle`). Do not start
   or enable the systemd user service (`systemctl --user start hypridle`) —
   a second instance causes conflicting idle timers and screen blackouts. The
-  `pidof` guard prevents duplicates on `hyprctl reload`.
+  `pidof` guard on sigint prevents duplicates.
 
 ## Per-host facts
 
 - **sigint**: The greeter user is `greetd`. Hyprland starts through
   `start-hyprland` (the Asahi GPU wrapper, not the bare `Hyprland` binary).
-  Single monitor: `eDP-1`. Lid and battery handlers are in hyprland.lua.
+  Single monitor: `eDP-1`. The lid switch bind is in hyprland.lua.
 - **matt**: The greeter user is `greeter`. Hyprland starts through
-  `start-hyprland`. Three monitors: DP-4, DP-5, DP-6, each with a rotation.
+  `start-hyprland`. Three monitors, matched by description because DP-N names
+  change; the outer two are rotated.
   GPU passthrough. `OPENCODE_BIN_PATH` works around a Bun crash on the
   Ryzen 5800X3D. `common/.zshrc.local` sets it conditionally.
 
@@ -151,7 +137,7 @@ remaining diffs are live theme state only.
 
 The shell sources `~/.config/secrets` (gitignored). Configs get these values
 through the opencode `{env:VAR_NAME}` substitution. Required variables:
-`HTB_TOKEN`, `VLLM_API_KEY`. Do not commit secrets. Do not hardcode keys.
+`HTB_TOKEN`, `VLLM_API_KEY`, `JOSH_API_KEY`. Do not commit secrets. Do not hardcode keys.
 
 ## Git
 

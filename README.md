@@ -10,15 +10,14 @@ dotfiles/
 ├── common/    # Shared configs (stowed on both hosts). Only host-safe content:
 │              #   identical files, or existence-guarded logic (see below).
 ├── sigint/         # Laptop-specific (Asahi, lid, battery, eDP-1)
-├── matt/           # Desktop-specific (3 monitors DP-4/5/6, GPU passthrough, no laptop keys)
-├── system-sigint/  # sigint system-wide configs (/etc). Stowed to / with sudo.
-└── system-matt/    # matt system-wide configs (/etc). Stowed to / with sudo.
+├── matt/           # Desktop-specific (3 monitors, GPU passthrough, no laptop keys)
+├── system-sigint/  # sigint system-wide configs. Copied to / as root (see Install).
+└── system-matt/    # matt system-wide configs. Copied to / as root (see Install).
 ```
 
 > **Why two system packages?** The greetd software differs by OS. Fedora Asahi
-> runs the greeter as user `greetd` and starts Hyprland via the
-> `start-hyprland` wrapper (Asahi GPU setup). Arch uses user `greeter` and the
-> bare `Hyprland` binary. A single shared `system/` package would break one
+> runs the greeter as user `greetd`. Arch uses user `greeter`. Both start
+> Hyprland via the `start-hyprland` wrapper. A single shared `system/` package would break one
 > host.
 
 ### The common/ rule
@@ -37,40 +36,49 @@ host package (`matt/` or `sigint/`). Do not put them in `common/`. Example:
 
 ## Install
 
+1. Install the prerequisites: `git`, `git-lfs`, `stow`, `zsh`, `greetd`, tuigreet
+   (`tuigreet` on Fedora, `greetd-tuigreet` on Arch), and the desktop packages
+   the configs use (Hyprland, hypridle, hyprlock, hyprpaper, waybar, rofi,
+   dunst, kitty).
+2. Clone this repo to `~/git/SIGINT`. Clone `pi-config` to `~/git/pi-config`
+   too: the opencode skills in `common/` are symlinks into it and dangle
+   without it.
+3. Move aside any files the distro already put in your home directory
+   (`.bashrc`, `.bash_profile`, `.bash_logout`, `.zshrc`). Stow stops if they
+   are real files.
+4. Stow the home packages from `dotfiles/`:
+
+```bash
+cd ~/git/SIGINT/dotfiles
+stow --no-folding -R -t ~ common sigint   # on sigint
+stow --no-folding -R -t ~ common matt     # on matt
+```
+
+Always pass `--no-folding`. Without it, stow links a whole directory such as
+`~/.pi` into this public repo, and apps then write credentials and state there.
+
+### System files
+
+Copy the system files as root-owned files. Do not stow them: root would then
+run or trust files that your user can write. Repeat this after they change.
+
 On **sigint**:
 ```bash
-stow -R -t ~ common sigint
-sudo stow -R -t / system-sigint
+sudo install -D -o root -g root -m 0644 system-sigint/etc/greetd/config.toml /etc/greetd/config.toml
+sudo install -D -o root -g root -m 0644 system-sigint/etc/systemd/system/kbd-backlight-daemon.service /etc/systemd/system/kbd-backlight-daemon.service
+sudo install -D -o root -g root -m 0755 system-sigint/usr/local/bin/kbd-backlight-daemon.py /usr/local/bin/kbd-backlight-daemon.py
+sudo restorecon -v /etc/greetd/config.toml /etc/systemd/system/kbd-backlight-daemon.service /usr/local/bin/kbd-backlight-daemon.py
+sudo systemctl daemon-reload
+sudo systemctl enable --now kbd-backlight-daemon.service
 ```
 
 On **matt**:
 ```bash
-stow -R -t ~ common matt
-sudo stow -R -t / system-matt
+sudo install -D -o root -g root -m 0644 system-matt/etc/greetd/config.toml /etc/greetd/config.toml
 ```
 
-Install the packages `greetd` and `greetd-tuigreet`. Then run `systemctl enable greetd`.
-
-### SELinux labels (sigint only)
-
-Fedora SELinux does not let systemd (`init_t`) read unit files and
-executables that symlink into `/home`. These files inherit the `user_home_t`
-context, which systemd cannot read or execute. This affects any
-`system-sigint` file that stow puts into `/etc/systemd/system/` or
-`/usr/local/bin/`. After you stow the files, apply persistent labels (these
-labels survive a relabel) with `semanage fcontext` + `restorecon`:
-
-```bash
-sudo semanage fcontext -a -t systemd_unit_file_t \
-  "/home/bubba/git/SIGINT/dotfiles/system-sigint/etc/systemd/system/<unit>\.service"
-sudo semanage fcontext -a -t bin_t \
-  "/home/bubba/git/SIGINT/dotfiles/system-sigint/usr/local/bin/<script>\.py"
-sudo restorecon -rv /etc/systemd/system/<unit>.service /usr/local/bin/<script>.py
-sudo systemctl daemon-reload
-sudo systemctl enable --now <unit>.service
-```
-
-matt (Arch) has no SELinux. Skip this step on matt.
+If an older setup stowed these files, `install` replaces the symlinks. Then run
+`sudo systemctl enable greetd`.
 
 ## CLI Toolkit
 
@@ -135,9 +143,9 @@ Each theme has a wallpaper in `common/.config/hypr/wallpapers/` (`teal.jpg`,
   inactivity, the backlight dims to level 5 over 0.8 seconds. The daemon
   reads the keyboard evdev node and writes the sysfs brightness file
   directly. It has no external dependencies.
-- **Lid and battery**: The handlers are in `hyprland.lua`. The lid event
-  turns the screen off and locks the session. The battery handler shows
-  low-power warnings.
+- **Lid and battery**: `hyprland.lua` binds the lid switch to `lid_handler.sh`. Closing the lid
+  locks the session. Waybar shows the battery level; there is no low-battery
+  notification.
 - **Monitor**: The single display is `eDP-1`.
 - **Greeter**: The user is `greetd`. `start-hyprland` (the Asahi GPU wrapper)
   starts Hyprland.
@@ -146,9 +154,9 @@ Each theme has a wallpaper in `common/.config/hypr/wallpapers/` (`teal.jpg`,
 
 ### matt (Arch desktop)
 
-- **Monitors**: Three displays — DP-4, DP-5, DP-6. The file
-  `matt/.config/hypr/hyprland.lua` sets the rotation for each display. The
-  setup matches `hyprctl monitors` output.
+- **Monitors**: Three displays, matched by description and serial because
+  the DP-N names change between boots. The two outer HP displays are rotated;
+  the center LG is not. See `matt/.config/hypr/hyprland.lua`.
 - **GPU passthrough**: A dedicated GPU passes through to a virtual machine.
 - **Greeter**: The user is `greeter`. `start-hyprland` starts Hyprland.
 - **OPENCODE_BIN_PATH**: This variable works around a Bun crash on the Ryzen
@@ -166,6 +174,7 @@ shell sources this file. Configs reference the values via opencode's
 ```bash
 export HTB_TOKEN="..."      # HackTheBox MCP bearer token
 export VLLM_API_KEY="..."   # vllm provider key
+export JOSH_API_KEY="..."   # josh provider key
 ```
 
 ## Notes

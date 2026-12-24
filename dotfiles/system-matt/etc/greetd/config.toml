@@ -1,5 +1,5 @@
 # greetd configuration — managed via SIGINT dotfiles (system-matt package)
-# Install: sudo stow -R -t / system-matt   (from the repo's dotfiles/ dir)
+# Install: copy as a root-owned file; see "System files" in README.md
 # Docs:  man 5 greetd | https://man.sr.ht/~kennylevinsen/greetd/
 #
 # NOTE: vt = 2 keeps the greeter on a clean terminal away from systemd boot

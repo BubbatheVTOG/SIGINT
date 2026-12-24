@@ -1,5 +1,5 @@
 # greetd configuration — managed via SIGINT dotfiles (system-sigint package)
-# Install: sudo stow -R -t / system-sigint   (from the repo's dotfiles/ dir)
+# Install: copy as a root-owned file; see "System files" in README.md
 # Docs:  man 5 greetd | https://man.sr.ht/~kennylevinsen/greetd/
 #
 # NOTE: sigint is Fedora Asahi ARM.  Host-specific choices:

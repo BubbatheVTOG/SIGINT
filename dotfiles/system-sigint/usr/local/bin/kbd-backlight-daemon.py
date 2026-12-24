@@ -86,7 +86,7 @@ def main():
 
     while True:
         now = time.monotonic()
-        timeout = (TIMEOUT - (now - last_key)) if lit else None
+        timeout = max(0.0, TIMEOUT - (now - last_key)) if lit else None
 
         ready, _, _ = select.select([fd], [], [], timeout)
         if not ready:
