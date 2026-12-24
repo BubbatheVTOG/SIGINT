@@ -14,12 +14,18 @@ end
 ---- MONITORS ----
 ------------------
 
-hl.monitor({
-    output   = "eDP-1",
-    mode     = "2560x1664@60",
-    position = "0x0",
-    scale    = 1.333,
-})
+local function apply_monitor()
+    hl.monitor({
+        output   = "eDP-1",
+        mode     = "2560x1664@60",
+        position = "0x0",
+        scale    = 1.333,
+    })
+end
+
+apply_monitor()
+-- Hyprland 0.57 drops hl.monitor rules on config hot reload; re-apply after reload.
+hl.on("config.reloaded", apply_monitor)
 
 ---------------------
 ---- MY PROGRAMS ----
