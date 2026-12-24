@@ -4,9 +4,9 @@
 # (socket API: server.reload_agent_manifests).
 
 id = "pi"
-version = "2026.09.09.1"
+version = "2026.12.23.1"
 min_engine_version = 1
-updated_at = "2026-09-09T00:00:00Z"
+updated_at = "2026-12-23T00:00:00Z"
 aliases = ["herdr:pi"]
 
 # The remote manifest's only rule matches the literal string "Working..."
@@ -14,24 +14,23 @@ aliases = ["herdr:pi"]
 # and file contents, so the pane is misclassified as working while idle.
 # This local manifest replaces it with live-state signals only.
 
-# --- BLOCKED: @nguyenquangthai/pi-ask question dialog ----------------------
-# The dialog footer always renders this keymap hint line (single/multi select
-# and review tabs); it is the last line of the dialog, close to the buffer
-# bottom. Both fragments must be present (AND) to avoid false positives.
+# --- BLOCKED: ask_user_question dialog -------------------------------------
+# Matches the footer hint of an open or collapsed question, or the review tab's
+# submit prompt.
 [[rules]]
 id = "pi_ask_dialog_blocked"
 state = "blocked"
 priority = 950
 region = "bottom_non_empty_lines(25)"
 visible_blocker = true
-all = [
-  { contains = ["Esc dismiss"] },
-  { contains = ["←→/Tab tabs"] },
+any = [
+  { line_regex = ['(?:Enter to select|Ctrl\+\] to expand).*Esc to cancel'] },
+  { contains = ["Ready to submit your answers?"] },
 ]
 
 # --- WORKING: live pi TUI footer spinner line ------------------------------
 # While a turn is active the footer renders a braille spinner + "Working"
-# (e.g. "⠼ Working"). Scope to the live bottom of the buffer and anchor to
+# (e.g. "⠼ Working"), or draws it in the editor border ("── ⠼ Working ───"). Scope to the live bottom of the buffer and anchor to
 # the spinner character so conversation text can never match.
 [[rules]]
 id = "live_turn_working"
@@ -39,7 +38,7 @@ state = "working"
 priority = 900
 region = "bottom_non_empty_lines(15)"
 visible_working = true
-line_regex = ['^[ ]?[\x{2800}-\x{28FF}]\s+Working(?:\s|·|$)']
+line_regex = ['^(?:── |[ ])?[\x{2800}-\x{28FF}]\s+Working(?:\s|·|$)']
 
 # --- IDLE fallback: pi always sets a non-empty window title ----------------
 # pi's TUI sets the terminal title to "π - <cwd>" (or "π - <session> - <cwd>")

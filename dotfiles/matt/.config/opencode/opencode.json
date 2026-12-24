@@ -2,17 +2,6 @@
   "$schema": "https://opencode.ai/config.json",
   "instructions": ["/home/bubba/AGENTS.md"],
   "provider": {
-    "openrouter": {
-      "models": {
-        "<model-slug>": {
-          "options": {
-            "provider": {
-              "sort": "throughput"
-            }
-          }
-        }
-      }
-    },
     "vllm": {
       "name": "(local)",
       "npm": "@ai-sdk/openai-compatible",
@@ -70,7 +59,7 @@
   "mcp": {
     "searxng": {
       "type": "local",
-      "command": ["npx", "-y", "mcp-searxng"],
+      "command": ["npx", "-y", "mcp-searxng@1.14.1"],
       "environment": {
         "SEARXNG_URL": "http://localhost:8080"
       },

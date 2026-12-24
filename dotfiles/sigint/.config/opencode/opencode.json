@@ -2,7 +2,6 @@
   "$schema": "https://opencode.ai/config.json",
   "lsp": true,
   "instructions": ["/home/bubba/AGENTS.md"],
-  "plugin": ["opencode-sessions"],
   "providers": {
     "openrouter": {
       "models": {
@@ -137,28 +136,9 @@
   },
   "tools": {
     "searxng_*": true,
-    "htb_*": true,
-    "nmap_scan": true,
-    "gobuster_scan": true,
-    "dirb_scan": true,
-    "nikto_scan": true,
-    "sqlmap_scan": true,
-    "metasploit_run": true,
-    "hydra_attack": true,
-    "john_crack": true,
-    "wpscan_analyze": true,
-    "enum4linux_scan": true,
-    "server_health": true,
-    "execute_command": true,
-    "ffuf_scan": true,
-    "nuclei_scan": true,
-    "masscan_scan": true,
-    "searchsploit_query": true,
-    "whatweb_scan": true,
-    "harvester_scan": true,
-    "feroxbuster_scan": true,
-    "subfinder_scan": true,
-    "httpx_probe": true,
-    "wafw00f_scan": true
+    "htb_*": true
+  },
+  "permission": {
+    "kali_*": "ask"
   }
 }

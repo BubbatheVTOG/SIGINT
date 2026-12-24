@@ -24,7 +24,7 @@ Also:
 
 Caveats:
 
-- These tools colorize output; when piping or parsing, add `-p`/`--plain` or pipe through `cat`.
+- These tools colorize output; when piping or parsing, use `bat -p`, or `--color=never` for `rg`, `fd` and `eza`.
 - For POSIX sh scripts, still use POSIX utilities.
 - If a tool is missing, fall back to the GNU default rather than failing the command.
 - Prefer the dedicated Read/Grep/Glob/Edit tools for file operations; these rules apply to bash command construction.
