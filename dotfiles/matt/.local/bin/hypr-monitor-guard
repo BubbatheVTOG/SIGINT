@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Reapply the desktop monitor layout by model and position, not DP-N names.
+# Reapply the desktop monitor layout by model and serial, not DP-N names.
 # Kernel/driver updates can renumber DisplayPort connectors between boots.
 set -u
 
@@ -24,8 +24,8 @@ for attempt in {1..15}; do
     sleep 1
  done
 
-left=$(printf '%s' "$monitors" | jq -r '[.[] | select(.model == "HP E243m") | select(.x == 0) | .name][0] // empty')
-right=$(printf '%s' "$monitors" | jq -r '[.[] | select(.model == "HP E243m") | select(.x > 0) | .name][0] // empty')
+left=$(printf '%s' "$monitors" | jq -r '[.[] | select(.description | contains("3CQ0270T0H")) | .name][0] // empty')
+right=$(printf '%s' "$monitors" | jq -r '[.[] | select(.description | contains("3CQ0270T0B")) | .name][0] // empty')
 center=$(printf '%s' "$monitors" | jq -r '[.[] | select(.model == "LG ULTRAGEAR+") | .name][0] // empty')
 
 if [ -z "$left" ] || [ -z "$right" ] || [ -z "$center" ]; then

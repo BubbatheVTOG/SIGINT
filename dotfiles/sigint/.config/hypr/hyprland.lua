@@ -5,8 +5,10 @@
 -- effect immediately; require caches in package.loaded across reloads.
 -- pcall guard + inline teal fallback handle the missing-file case (first boot
 -- before toggle-theme.sh --init has run).
-local C = select(2, pcall(dofile, os.getenv("HOME") .. "/.config/theme/hyprland.lua"))
-    or { R_PRI = "rgba(33ccffee)", R_SEC = "rgba(00ff99ee)", R_DIM = "rgba(00FFFFEE)" }
+local ok, C = pcall(dofile, os.getenv("HOME") .. "/.config/theme/hyprland.lua")
+if not ok or type(C) ~= "table" then
+    C = { R_PRI = "rgba(33ccffee)", R_SEC = "rgba(00ff99ee)", R_DIM = "rgba(00FFFFEE)" }
+end
 
 ------------------
 ---- MONITORS ----
@@ -198,7 +200,7 @@ hl.bind(mainMod .. " + O", hl.dsp.exec_cmd(terminal .. " opencode"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("/home/bubba/.local/bin/toggle-theme.sh"))
 
 -- Screenshot keybindings
-hl.bind("CTRL + SHIFT + 4", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy && notify-send "Screenshot copied to clipboard"'))
+hl.bind("CTRL + SHIFT + 4", hl.dsp.exec_cmd('g=$(slurp) && grim -g "$g" - | wl-copy && notify-send "Screenshot copied to clipboard"'))
 hl.bind("CTRL + SHIFT + 5", hl.dsp.exec_cmd('grim - | wl-copy && notify-send "Full screenshot copied to clipboard"'))
 
 -- Lid close/open handling
@@ -250,7 +252,7 @@ hl.bind("XF86AudioPlay",  hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous"),   { locked = true })
 
 -- Speech-to-text (voxtype): SUPER+M toggles recording start/stop
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("/home/bubba/.local/bin/voxtype record toggle"), { locked = true })
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("/home/bubba/.local/bin/voxtype record toggle"))
 
 ----------------------
 ---- WINDOW RULES ----

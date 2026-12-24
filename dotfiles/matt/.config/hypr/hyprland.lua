@@ -15,8 +15,10 @@
 -- effect immediately; require caches in package.loaded across reloads.
 -- pcall guard + inline teal fallback handles the missing-file case (first boot
 -- before toggle-theme.sh --init has run).
-local C = select(2, pcall(dofile, os.getenv("HOME") .. "/.config/theme/hyprland.lua"))
-    or { R_PRI = "rgba(33ccffee)", R_SEC = "rgba(00ff99ee)", R_DIM = "rgba(00FFFFEE)" }
+local ok, C = pcall(dofile, os.getenv("HOME") .. "/.config/theme/hyprland.lua")
+if not ok or type(C) ~= "table" then
+    C = { R_PRI = "rgba(33ccffee)", R_SEC = "rgba(00ff99ee)", R_DIM = "rgba(00FFFFEE)" }
+end
 
 ------------------
 ---- MONITORS ----
@@ -244,7 +246,7 @@ hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("/home/bubba/.local/bin/toggl
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("voxtype record toggle"))
 
 -- Screenshot keybindings
-hl.bind("CTRL + SHIFT + 4", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy && notify-send "Screenshot copied to clipboard"'))
+hl.bind("CTRL + SHIFT + 4", hl.dsp.exec_cmd('g=$(slurp) && grim -g "$g" - | wl-copy && notify-send "Screenshot copied to clipboard"'))
 hl.bind("CTRL + SHIFT + 5", hl.dsp.exec_cmd('grim - | wl-copy && notify-send "Full screenshot copied to clipboard"'))
 
 -- Move focus with mainMod + h/j/k/l

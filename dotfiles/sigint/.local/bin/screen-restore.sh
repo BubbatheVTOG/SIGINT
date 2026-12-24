@@ -4,18 +4,18 @@
 # Invoked by hypridle on-resume.
 # When ALS auto-brightness.service owns the backlight, ask it to undim instead.
 
+RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+# Serialize with screen-dim.sh so a quick resume cannot interleave with a dim.
+exec 9>"$RUN_DIR/screen-dim.lock" || exit 1
+flock 9
+
 if systemctl --user is-active --quiet auto-brightness.service; then
     exec auto-brightness undim
 fi
 
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
-STATE_FILE="$CACHE_DIR/screen-dim-state"
-PID_FILE="$CACHE_DIR/screen-dim.pid"
-
-mkdir -p "$CACHE_DIR" 2>/dev/null || {
-    echo "screen-restore: cannot create $CACHE_DIR" >&2
-    exit 1
-}
+STATE_FILE="$RUN_DIR/screen-dim-state"
+PID_FILE="$RUN_DIR/screen-dim.pid"
 
 # Kill a dim still in progress
 if [ -f "$PID_FILE" ]; then

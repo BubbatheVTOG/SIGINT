@@ -6,22 +6,22 @@
 # hypridle doesn't block; PID is tracked for early-cancel on resume.
 # When ALS auto-brightness.service owns the backlight, ask it to dim instead.
 
+RUN_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
+
+# Serialize with screen-restore.sh so a quick resume cannot interleave with a dim.
+exec 9>"$RUN_DIR/screen-dim.lock" || exit 1
+flock 9
+
 if systemctl --user is-active --quiet auto-brightness.service; then
     exec auto-brightness dim
 fi
 
-CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
-STATE_FILE="$CACHE_DIR/screen-dim-state"
-PID_FILE="$CACHE_DIR/screen-dim.pid"
+STATE_FILE="$RUN_DIR/screen-dim-state"
+PID_FILE="$RUN_DIR/screen-dim.pid"
 TARGET_PCT=10
 DIM_STEPS=30
 DIM_DURATION=0.8
 GAMMA=2.2
-
-mkdir -p "$CACHE_DIR" 2>/dev/null || {
-    echo "screen-dim: cannot create $CACHE_DIR" >&2
-    exit 1
-}
 
 # Validate tunables (guards against latent divide-by-zero and nan ramps)
 [ "$DIM_STEPS" -ge 1 ] 2>/dev/null || DIM_STEPS=1
@@ -43,6 +43,7 @@ target=$((max * TARGET_PCT / 100))
 
 if [ "$cur" -le "$target" ]; then
     printf 'skip' > "$STATE_FILE"
+    rm -f "$PID_FILE"
     exit 0
 fi
 
@@ -65,6 +66,6 @@ printf '%s' "$cur" > "$STATE_FILE"
     done
     brightnessctl -q set "$target"
     rm -f "$PID_FILE"
-) &
+) 9>&- &
 
 printf '%s' "$!" > "$PID_FILE"

@@ -12,7 +12,7 @@ case "$1" in
         ;;
     "open")
         # Turn screen back on (hypridle's on-resume handles the idle case)
-        hyprctl dispatch dpms on
+        hyprctl dispatch 'hl.dsp.dpms({ action = "enable" })'
         ;;
     *)
         echo "Usage: $0 [close|open]"
