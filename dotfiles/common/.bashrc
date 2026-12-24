@@ -32,9 +32,12 @@ unset rc
 # ~/.opencode/bin installer. Missing PATH dirs are ignored, so both are safe.
 export PATH="$HOME/.npm-global/bin:$HOME/.opencode/bin:$PATH"
 
+# Everything below is for interactive shells only.
+[[ $- == *i* ]] || return
+
 # Highlight directories in Cyan and Executables in Mint Green
 export LS_COLORS="di=01;38;5;81:ex=01;38;5;48:"
-alias ls='eza'
+command -v eza >/dev/null 2>&1 && alias ls='eza'
 
 
 # Define the colors
@@ -47,14 +50,15 @@ RESET='\[\e[0m\]'
 export PS1="${CYAN}\w ${MINT}❯ ${RESET}"
 
 
-alias llama_start='/home/bubba/git/llama-cpp/build/bin/llama-server --model ~/models/deepseek-r1-8b-q4_k_m.gguf --host 127.0.0.1 --port 8081 --gpu-layers 35'
+alias llama_start='~/git/llama-cpp/build/bin/llama-server --model ~/models/deepseek-r1-8b-q4_k_m.gguf --host 127.0.0.1 --port 8081 --gpu-layers 35'
 
 # Fix SSH issues (including delete key) using kitty's ssh kitten
 alias ssh='kitty +kitten ssh'
 
-eval "$(zoxide init bash)"
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
 
-if [ -t 1 ]; then
+# BASH_EXECUTION_STRING is set for `bash -ic CMD`; exec would drop CMD.
+if [ -t 1 ] && [ -z "$BASH_EXECUTION_STRING" ]; then
   # Ensure we switch to zsh if available
   if [ -x /usr/bin/zsh ]; then
       export SHELL=/usr/bin/zsh

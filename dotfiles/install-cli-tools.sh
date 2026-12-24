@@ -38,7 +38,11 @@ if command -v hunk >/dev/null 2>&1 || [ -x "$HOME/.hunk/bin/hunk" ]; then
     echo "==> hunk: already installed, skipping"
 else
     echo "==> hunk: install script (telemetry off)"
-    DO_NOT_TRACK=1 curl -fsSL https://hunk.dev/install.sh | sh
+    # Download first: in `curl | sh` a failed download still exits 0.
+    hunk_installer=$(mktemp)
+    trap 'rm -f "$hunk_installer"' EXIT
+    curl -fsSL -o "$hunk_installer" https://hunk.dev/install.sh
+    DO_NOT_TRACK=1 sh "$hunk_installer"
 fi
 
 # Surface the bundled hunk-review skill to pi. Symlink (not a copy) so
@@ -46,9 +50,9 @@ fi
 # (two copies would conflict, same class of bug as the frozen agent-voice copy).
 if [ -d "$HOME/.pi/agent/skills/hunk-review" ] && [ ! -L "$HOME/.pi/agent/skills/hunk-review" ]; then
     echo "==> hunk skill: real directory at ~/.pi/agent/skills/hunk-review; not touching" >&2
-elif [ ! -e "$HOME/.pi/agent/skills/hunk-review" ]; then
+elif [ -d "$HOME/.hunk/skills/hunk-review" ]; then
     mkdir -p "$HOME/.pi/agent/skills"
-    ln -s "$HOME/.hunk/skills/hunk-review" "$HOME/.pi/agent/skills/hunk-review"
+    ln -sfn "$HOME/.hunk/skills/hunk-review" "$HOME/.pi/agent/skills/hunk-review"
     echo "==> hunk skill: linked ~/.hunk/skills/hunk-review into ~/.pi/agent/skills/"
 fi
 
